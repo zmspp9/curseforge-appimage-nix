@@ -11,16 +11,7 @@
       pname = "curseforge";
       version = "1.328.0-43478.43478";
       url = "https://curseforge.overwolf.com/downloads/curseforge-latest-linux.AppImage";
-      sha256 = "0k732y9mzamizarmvlz7367msh3g194gphm1p4jrxswqg6ybj89r";
-      desktopEntry = {
-        name = "CurseForge";
-        comment = "CurseForge desktop app";
-        icon = pname;
-        categories = [
-          "Network"
-          "FileTransfer"
-        ];
-      };
+      hash = "sha256-OSG5vHmY654luaHC+0gKb0Bdjxnn012z+rGqX5MX40w=";
     };
 
     mkPackage = pkgs: appimage:
@@ -38,7 +29,12 @@
     formatter = eachSystem (system: nixpkgs.legacyPackages.${system}.alejandra);
 
     packages = eachSystem (system: {
-      default = mkPackage nixpkgs.legacyPackages.${system} appimage;
+      default = self.packages.${system}.curseforge;
+      curseforge = mkPackage nixpkgs.legacyPackages.${system} appimage;
+    });
+
+    checks = eachSystem (system: {
+      inherit (self.packages.${system}) curseforge;
     });
 
     overlays.default = final: _prev: {

@@ -37,9 +37,7 @@ jobs:
 
           store_path="$(echo "$json" | jq -r .storePath)"
 
-          # `sha256-<base64>` (SRI) -> nix base32, as used by `fetchurl`.
-          hash="$(nix hash convert --to nix32 "$(echo "$json" | jq -r .hash)")"
-          hash="${hash#sha256-}"
+          hash="$(echo "$json" | jq -r .hash)"
 
           {
             echo "url=$url"
@@ -56,7 +54,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          current="$(nix eval --raw .#appimage.sha256)"
+          current="$(nix eval --raw .#appimage.hash)"
           upstream="${{ steps.prefetch.outputs.hash }}"
 
           if [ "$current" = "$upstream" ]; then
@@ -76,7 +74,7 @@ jobs:
           {
             echo "### AppImage hash"
             echo
-            echo "| | sha256 |"
+            echo "| | hash |"
             echo "| --- | --- |"
             echo "| flake.nix | \`$current\` |"
             echo "| upstream | \`$upstream\` |"
@@ -111,7 +109,7 @@ jobs:
             exit 1
           fi
 
-          sed -i "s/$old/$new/" flake.nix
+          sed -i "s|$old|$new|" flake.nix
 
           v="${{ steps.version.outputs.version }}"
           if [ "$(grep -c 'version = "' flake.nix)" -ne 1 ]; then
@@ -121,9 +119,9 @@ jobs:
           sed -i 's|version = "[^"]*"|version = "'"$v"'"|' flake.nix
 
           # Guard against the pin silently not sticking (wrong attr path, ...).
-          patched="$(nix eval --raw .#appimage.sha256)"
+          patched="$(nix eval --raw .#appimage.hash)"
           if [ "$patched" != "$new" ]; then
-            echo "::error::flake.nix evaluates .#appimage.sha256 to $patched, expected $new"
+            echo "::error::flake.nix evaluates .#appimage.hash to $patched, expected $new"
             exit 1
           fi
           patchedv="$(nix eval --raw .#appimage.version)"
@@ -154,7 +152,7 @@ jobs:
           body: |
             The upstream AppImage changed, so the pinned hash no longer matches.
 
-            - sha256: `${{ steps.compare.outputs.old }}` -> `${{ steps.compare.outputs.new }}`
+            - hash: `${{ steps.compare.outputs.old }}` -> `${{ steps.compare.outputs.new }}`
             - version: `${{ steps.version.outputs.version }}` (from X-AppImage-Version)
             - prefetched from `${{ steps.prefetch.outputs.url }}`
             - store path: `${{ steps.prefetch.outputs.store_path }}`

@@ -18,5 +18,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: cachix/install-nix-action@v26
-      - name: Building package
-        run: nix build --impure 
+      - name: Check formatting
+        run: nix fmt -- --check .
+      - name: Check flake
+        run: nix flake check --impure
+      - name: Build package
+        run: nix build --impure .#curseforge

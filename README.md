@@ -2,7 +2,7 @@
 
 Nix Flake for the [CurseForge app](https://www.curseforge.com/download/app).
 
-[![CI and smoke](https://github.com/spitfire05/curseforge-appimage-nix/actions/workflows/build.yml/badge.svg)](https://github.com/spitfire05/curseforge-appimage-nix/actions/workflows/build.yml)
+[![CI and smoke](https://github.com/zmspp9/curseforge-appimage-nix/actions/workflows/build.yml/badge.svg)](https://github.com/zmspp9/curseforge-appimage-nix/actions/workflows/build.yml)
 
 ## Usage
 
@@ -10,7 +10,7 @@ First, add this flake to your inputs:
 
 ```nix
 curseforge = {
-  url = "github:spitfire05/curseforge-appimage-nix";
+  url = "github:zmspp9/curseforge-appimage-nix";
   inputs.nixpkgs.follows = "nixpkgs";
 };
 ```
@@ -44,6 +44,10 @@ Installs the package to `environment.systemPackages`, including the `.desktop` e
 
 ### Home Manager module
 
+The Home Manager module also registers the URL handlers embedded in the
+upstream AppImage. This allows browser-based authentication and CurseForge
+checkout links to return to the app.
+
 ```nix
 {
   imports = [ curseforge.homeManagerModules.default ];
@@ -57,12 +61,23 @@ Installs the package to `environment.systemPackages`, including the `.desktop` e
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `enable` | bool | `false` | Enable the package. |
+| `registerUrlSchemes` | bool | `true` | Register the `curseforge`, `cfauth`, and `curseforge-checkout` URL handlers (Home Manager only). |
 
 ## How it works
 
-The AppImage is downloaded at build time with `fetchurl` (content-addressed, so its hash pins the exact binary), then wrapped so that running the generated binary invokes `nixpkgs#appimage-run` on the downloaded file. A `makeDesktopItem` entry is installed into `share/applications` so your desktop environment picks it up via the XDG spec. Icons are extracted from the AppImage (using unsquashfs on the embedded SquashFS) and installed to `share/icons/hicolor` for proper desktop integration.
+The AppImage is downloaded at build time with `fetchurl`, then extracted and
+wrapped with `appimageTools.wrapType2`. The package preserves CurseForge's
+embedded desktop entry and icons while changing its command to the wrapped
+`curseforge` executable. In particular, the upstream URL-scheme declarations
+are retained instead of being replaced by a generic desktop entry.
 
-Because the download URL carries no version, a new upstream release would break `fetchurl`'s hash check. The pinned `sha256` is therefore refreshed once a day by `.github/workflows/update-appimage-hash.yml`, which opens a pull request when it changes. The workflow also scrapes the app's embedded `version` from startup logs (via the prefetched AppImage) and updates `flake.nix` automatically.
+Because CurseForge serves the AppImage directly from a mutable, versionless
+URL, a new upstream release makes an older pin unavailable from that URL. The
+hash still prevents Nix from accepting unexpected content, but a clean build of
+an old lock may fail after upstream replaces the file unless it remains in a
+Nix store or binary cache. `.github/workflows/update-appimage-hash.yml` checks
+the URL daily and opens a pull request with the new SRI hash and the version
+read from the AppImage's embedded desktop entry.
 
 ## Footnote
 
