@@ -30,6 +30,5 @@ in
       license = pkgs.lib.licenses.unfree;
       mainProgram = "curseforge";
       platforms = ["x86_64-linux"];
-      sourceProvenance = with pkgs.lib.sourceTypes; [binaryNativeCode];
     };
   }

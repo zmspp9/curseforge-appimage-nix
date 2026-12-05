@@ -2,7 +2,7 @@
 
 Nix Flake for the [CurseForge app](https://www.curseforge.com/download/app).
 
-[![CI and smoke](https://github.com/zmspp9/curseforge-appimage-nix/actions/workflows/build.yml/badge.svg)](https://github.com/zmspp9/curseforge-appimage-nix/actions/workflows/build.yml)
+[![CI](https://github.com/zmspp9/curseforge-appimage-nix/actions/workflows/build.yml/badge.svg)](https://github.com/zmspp9/curseforge-appimage-nix/actions/workflows/build.yml)
 
 ## Usage
 

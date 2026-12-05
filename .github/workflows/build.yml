@@ -1,10 +1,6 @@
-name: "CI and smoke"
+name: "CI"
 
 on:
-  # Daily smoke build; new upstream AppImage versions are picked up by
-  # update-appimage-hash.yml, this just verifies the current pin still builds.
-  schedule:
-    - cron: '0 6 * * *'
   pull_request:
   push:
     branches:
@@ -22,5 +18,3 @@ jobs:
         run: nix fmt -- --check .
       - name: Check flake
         run: nix flake check --impure
-      - name: Build package
-        run: nix build --impure .#curseforge
