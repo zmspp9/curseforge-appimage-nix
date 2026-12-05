@@ -21,8 +21,6 @@
     eachSystem = nixpkgs.lib.genAttrs [
       "x86_64-linux"
     ];
-
-    pkgsFor = system: nixpkgs.legacyPackages.${system};
   in {
     appimage = appimage;
 
@@ -43,13 +41,5 @@
 
     nixosModules.default = mkModule "nixos";
     homeManagerModules.default = mkModule "home-manager";
-
-    devShells = eachSystem (system: {
-      default = (pkgsFor system).mkShellNoCC {
-        packages = with pkgsFor system; [
-          alejandra
-        ];
-      };
-    });
   };
 }
