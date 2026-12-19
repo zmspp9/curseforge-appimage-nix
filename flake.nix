@@ -9,9 +9,9 @@
   }: let
     appimage = rec {
       pname = "curseforge";
-      version = "1.328.0-43478.43478";
+      version = "1.341.0-45244.45244";
       url = "https://curseforge.overwolf.com/downloads/curseforge-latest-linux.AppImage";
-      hash = "sha256-OSG5vHmY654luaHC+0gKb0Bdjxnn012z+rGqX5MX40w=";
+      hash = "sha256-iYfGsOB3AY+8DWA88r1py60K2Z/dv8dI1QUY49JfGkI=";
     };
 
     mkPackage = pkgs: appimage:
